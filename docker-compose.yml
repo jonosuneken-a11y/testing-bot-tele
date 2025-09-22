@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  whatsapp-bot:
+    build: .
+    container_name: whatsapp-bot
+    restart: unless-stopped
+    environment:
+      # Telegram Bot Configuration
+      - BOT_TOKEN=${BOT_TOKEN}
+      
+      # Gmail API Configuration (Optional)
+      - GMAIL_CREDENTIALS_FILE=${GMAIL_CREDENTIALS_FILE:-gmail_credentials.json}
+      - GMAIL_TOKEN_FILE=${GMAIL_TOKEN_FILE:-gmail_token.json}
+      
+      # OTP Group Configuration
+      - OTP_GROUP_ID=${OTP_GROUP_ID}
+      
+      # Bot Configuration
+      - MAX_NUMBERS_PER_EMAIL=${MAX_NUMBERS_PER_EMAIL:-4}
+      - COOLDOWN_HOURS=${COOLDOWN_HOURS:-24}
+      - MAX_PAIRING_ATTEMPTS=${MAX_PAIRING_ATTEMPTS:-3}
+      - PAIRING_BLOCK_HOURS=${PAIRING_BLOCK_HOURS:-1}
+    
+    volumes:
+      # Persist database and credentials
+      - ./data:/app/data
+      - ./gmail_credentials.json:/app/gmail_credentials.json:ro
+      - ./gmail_token.json:/app/gmail_token.json
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sqlite3; sqlite3.connect('/app/data/whatsapp_bot.db')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Resource limits (optional)
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 256M
+          cpus: '0.25'
+
+volumes:
+  data:
+    driver: local

@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: whatsapp-bot
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    envVars:
+      - key: BOT_TOKEN
+        value: "8265375010:AAFJEls4WULTdOCwAyJUh2nemNjeUFQNC84"
+      - key: OTP_GROUP_ID
+        value: "-1001926462756"
+      - key: MAX_NUMBERS_PER_EMAIL
+        value: "4"
+      - key: COOLDOWN_HOURS
+        value: "24"
+      - key: MAX_PAIRING_ATTEMPTS
+        value: "3"
+      - key: PAIRING_BLOCK_HOURS
+        value: "1"
+      - key: GMAIL_CREDENTIALS_FILE
+        value: gmail_credentials.json
+      - key: GMAIL_TOKEN_FILE
+        value: gmail_token.json
+    disk:
+      name: whatsapp-data
+      mountPath: /app/data
+      sizeGB: 1
